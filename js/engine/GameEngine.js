@@ -1,197 +1,152 @@
-import { Camera } from "../systems/Camera.js";
+import { Camera } from '../systems/Camera.js';
+
+const MAP_WIDTH = 1920;
+const MAP_HEIGHT = 4320;
+const VIEWPORT_WIDTH = 1920;
+const VIEWPORT_HEIGHT = 1080;
+const FIXED_DT = 1000 / 60;
+const MAX_FRAME_TIME = 250; // tránh nhảy cóc sau khi đổi tab
+
+const STOMP_BOUNCE = -18;
+const KNOCKBACK_X = 15;
+const KNOCKBACK_Y = -8;
 
 export class GameEngine {
-  constructor(
-    canvas,
-    ctx,
-    player,
-    platforms,
-    eventTracker,
-    aiRuleEngine,
-    uiManager,
-    npcDialogSystem = null,
-    enemies = [],
-    npcs = []
-  ) {
-    this.canvas = canvas;
-    this.ctx = ctx;
-    this.player = player;
-    this.enemies = enemies;
-    this.platforms = platforms;
-    this.eventTracker = eventTracker;
-    this.aiRuleEngine = aiRuleEngine;
-    this.uiManager = uiManager;
-    this.npcDialogSystem = npcDialogSystem;
-    this.npcs = npcs;
+    constructor({ canvas, ctx, player, platforms, eventTracker, aiRuleEngine, uiManager, npcDialogSystem = null, enemies = [], npcs = [] }) {
+        this.canvas = canvas;
+        this.ctx = ctx;
+        this.player = player;
+        this.platforms = platforms;
+        this.enemies = enemies;
+        this.npcs = npcs;
+        this.eventTracker = eventTracker;
+        this.aiRuleEngine = aiRuleEngine;
+        this.uiManager = uiManager;
+        this.npcDialogSystem = npcDialogSystem;
 
-    // World / viewport
-    this.mapWidth = 1920;
-    this.mapHeight = 4320;
-    this.viewportWidth = 1920;
-    this.viewportHeight = 1080;
+        this.camera = new Camera(MAP_WIDTH, MAP_HEIGHT, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
 
-    this.camera = new Camera(this.mapWidth, this.mapHeight, this.viewportWidth, this.viewportHeight);
+        this.accumulator = 0;
+        this.lastTime = 0;
+        this.running = false;
+        this.rafId = null;
 
-    // Background element for parallax scrolling (will be lazy-loaded on first draw)
-    this.backgroundElement = null;
-
-    // Fixed timestep physics (60fps)
-    this.fixedDeltaTime = 1000 / 60;
-    this.accumulator = 0;
-    this.lastTime = performance.now();
-    this.running = false;
-
-    // Input
-    this.input = { keys: {} };
-    this.setupInput();
-  }
-
-  setupInput() {
-    window.addEventListener("keydown", (e) => {
-      this.input.keys[e.code] = true;
-      if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
-      this.eventTracker?.onPlayerInput?.();
-    });
-
-    window.addEventListener("keyup", (e) => {
-      this.input.keys[e.code] = false;
-      this.eventTracker?.onPlayerInput?.();
-      if (e.code === "Space") {
-        this.player?.jump?.();
-      }
-    });
-  }
-
-  start() {
-    this.running = true;
-    this.lastTime = performance.now();
-    requestAnimationFrame((t) => this.loop(t));
-  }
-
-  stop() {
-    this.running = false;
-  }
-
-  loop(now) {
-    if (!this.running) return;
-
-    let frameTime = now - this.lastTime;
-    this.lastTime = now;
-
-    // Prevent huge jumps (tab switching)
-    if (frameTime > 250) frameTime = 250;
-
-    this.accumulator += frameTime;
-    while (this.accumulator >= this.fixedDeltaTime) {
-      this.updateFixed(this.fixedDeltaTime);
-      this.accumulator -= this.fixedDeltaTime;
+        this.input = { keys: {}, jumpReleased: false };
+        this.onKeyDown = this.onKeyDown.bind(this);
+        this.onKeyUp = this.onKeyUp.bind(this);
+        this.onBlur = this.onBlur.bind(this);
+        this.loop = this.loop.bind(this);
     }
 
-    // AI & UI: once per frame (real dt)
-    const dtSec = frameTime / 1000;
-    if (this.eventTracker && typeof this.eventTracker.update === "function") {
-      this.eventTracker.update(dtSec, this.player);
-    }
-    if (this.aiRuleEngine) {
-      if (typeof this.aiRuleEngine.update === "function") {
-        this.aiRuleEngine.update(dtSec);
-      }
-      if (typeof this.aiRuleEngine.checkTriggers === "function") {
-        this.aiRuleEngine.checkTriggers();
-      }
-    }
-    if (this.uiManager) {
-      if (typeof this.uiManager.update === "function") {
-        this.uiManager.update(dtSec);
-      }
-      if (
-        typeof this.uiManager.updateStats === "function" &&
-        this.eventTracker &&
-        typeof this.eventTracker.getIdleTime === "function" &&
-        typeof this.eventTracker.getFallCount === "function"
-      ) {
-        this.uiManager.updateStats(
-          this.eventTracker.getIdleTime(),
-          this.eventTracker.getFallCount(),
-        );
-      }
+    // ===== Input =====
+    onKeyDown(e) {
+        this.input.keys[e.code] = true;
+        if (e.code === 'Space' || e.code.startsWith('Arrow')) e.preventDefault();
+        this.eventTracker.onPlayerInput();
     }
 
-    if (
-      this.npcDialogSystem &&
-      typeof this.npcDialogSystem.update === "function" &&
-      this.eventTracker &&
-      typeof this.eventTracker.getIdleTime === "function" &&
-      typeof this.eventTracker.getFallCount === "function"
-    ) {
-      this.npcDialogSystem.update(dtSec, {
-        idleTime: this.eventTracker.getIdleTime(),
-        fallCount: this.eventTracker.getFallCount(),
-        score: 0,
-      });
+    onKeyUp(e) {
+        this.input.keys[e.code] = false;
+        this.eventTracker.onPlayerInput();
+        if (e.code === 'Space') this.input.jumpReleased = true;
     }
 
-    this.draw();
-    requestAnimationFrame((t) => this.loop(t));
-  }
+    /** Mất focus thì thả hết phím, tránh nhân vật tự chạy mãi. */
+    onBlur() {
+        this.input.keys = {};
+    }
 
-  updateFixed(dtMs) {
-    // Platforms & player simulation in world coords
-    this.platforms.forEach((platform) => platform.update(dtMs, this.player));
-    this.player.update(this.input, this.platforms, this.mapWidth, this.mapHeight, dtMs);
-    // 2. CẬP NHẬT GÀ CON VÀ XỬ LÝ VA CHẠM ĐẨY NGƯỜI CHƠI
-    this.enemies.forEach((enemy) => {
-      enemy.update(dtMs); // Chạy animation và di chuyển tuần tra
+    // ===== Lifecycle =====
+    start() {
+        if (this.running) return;
+        this.running = true;
+        window.addEventListener('keydown', this.onKeyDown);
+        window.addEventListener('keyup', this.onKeyUp);
+        window.addEventListener('blur', this.onBlur);
+        this.lastTime = performance.now();
+        this.rafId = requestAnimationFrame(this.loop);
+    }
 
-      // Kiểm tra va chạm giữa Player và Gà con
-      if (this.player.checkCollision(enemy)) {
-        // A. Nhảy lên đầu gà: Nảy lên (Boing!)
-        if (this.player.vy > 0 && (this.player.y + this.player.h) < (enemy.y + enemy.h / 2 + 10)) {
-          this.player.vy = -18; 
-          this.player.y = enemy.y - this.player.h; // Tránh dính vào nhau
-        } 
-        // B. Va chạm ngang: Gà tông người hoặc người đâm gà -> Đẩy văng (Knockback)
-        else {
-          const pushDir = (this.player.x + this.player.w / 2 > enemy.x + enemy.w / 2) ? 1 : -1;
-          this.player.vx = pushDir * 15; // Lực đẩy ngang cực mạnh
-          this.player.vy = -8;           // Nảy nhẹ lên trời cho mất kiểm soát
-          
-          // Ghi lại sự kiện bị gà tông để AI có cớ "chửi"
-          this.eventTracker?.track?.('enemy_hit'); 
+    stop() {
+        this.running = false;
+        cancelAnimationFrame(this.rafId);
+        window.removeEventListener('keydown', this.onKeyDown);
+        window.removeEventListener('keyup', this.onKeyUp);
+        window.removeEventListener('blur', this.onBlur);
+    }
+
+    loop(now) {
+        if (!this.running) return;
+
+        const frameTime = Math.min(now - this.lastTime, MAX_FRAME_TIME);
+        this.lastTime = now;
+
+        this.accumulator += frameTime;
+        while (this.accumulator >= FIXED_DT) {
+            this.updateFixed(FIXED_DT);
+            this.accumulator -= FIXED_DT;
         }
-      }
-    });
-    // Camera follows player
-    this.camera.update(this.player);
-  }
 
-  draw() {
-    this.ctx.clearRect(0, 0, this.viewportWidth, this.viewportHeight);
-
-    // Lazy-load background element on first draw
-    if (!this.backgroundElement) {
-      this.backgroundElement = document.getElementById("game-background");
-      // Background is kept fixed; no parallax transform here
-      if (this.backgroundElement) {
-        this.backgroundElement.style.transform = "translateY(0px)";
-      }
+        this.updatePerFrame(frameTime / 1000);
+        this.draw();
+        this.rafId = requestAnimationFrame(this.loop);
     }
 
-    // Platforms (only visible)
-    this.platforms.forEach((platform) => {
-      if (this.camera.isVisible(platform.x, platform.y, platform.w, platform.h)) {
-        platform.draw(this.ctx, this.camera);
-      }
-    });
+    /** AI & UI: chạy mỗi frame với dt thật (giây). */
+    updatePerFrame(dtSec) {
+        const { eventTracker } = this;
+        eventTracker.update(dtSec);
+        this.aiRuleEngine.update(dtSec);
+        this.aiRuleEngine.checkTriggers();
 
-    // VẼ GÀ CON (Chỉ vẽ nếu nằm trong Camera)
-    this.enemies.forEach((enemy) => {
-      if (this.camera.isVisible(enemy.x, enemy.y, enemy.w, enemy.h)) {
-        enemy.draw(this.ctx, this.camera);
-      }
-    });
+        const idle = eventTracker.getIdleTime();
+        const falls = eventTracker.getFallCount();
+        this.uiManager.update(dtSec);
+        this.uiManager.updateStats(idle, falls);
+        this.npcDialogSystem?.update(dtSec, { idleTime: idle, fallCount: falls, score: 0 });
+    }
 
-    // Player
-    this.player.draw(this.ctx, this.camera);
-  }
+    /** Vật lý: bước cố định 60Hz. */
+    updateFixed(dtMs) {
+        const { player } = this;
+        for (const platform of this.platforms) platform.update(dtMs, player);
+        player.update(this.input, this.platforms, MAP_WIDTH, MAP_HEIGHT, dtMs);
+
+        for (const enemy of this.enemies) {
+            enemy.update(dtMs);
+            if (player.checkCollision(enemy)) this.handleEnemyContact(enemy);
+        }
+        for (const npc of this.npcs) npc.update(dtMs);
+
+        this.camera.update(player);
+    }
+
+    handleEnemyContact(enemy) {
+        const { player } = this;
+        const stomping = player.vy > 0 && player.y + player.h < enemy.y + enemy.h / 2 + 10;
+        if (stomping) {
+            player.vy = STOMP_BOUNCE;
+            player.y = enemy.y - player.h;
+            return;
+        }
+        const pushDir = player.x + player.w / 2 > enemy.x + enemy.w / 2 ? 1 : -1;
+        player.vx = pushDir * KNOCKBACK_X;
+        player.vy = KNOCKBACK_Y;
+        this.eventTracker.track('enemy_hit');
+    }
+
+    draw() {
+        const { ctx, camera } = this;
+        ctx.clearRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+
+        const drawVisible = (list) => {
+            for (const e of list) {
+                if (camera.isVisible(e.x, e.y, e.w, e.h)) e.draw(ctx, camera);
+            }
+        };
+        drawVisible(this.platforms);
+        drawVisible(this.npcs);
+        drawVisible(this.enemies);
+        this.player.draw(ctx, camera);
+    }
 }

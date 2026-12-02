@@ -1,3 +1,5 @@
+import { assetUrl } from '../core/assets.js';
+
 export class Enemy {
     constructor(x, y, w, h, range) {
         this.x = x;
@@ -13,7 +15,7 @@ export class Enemy {
         // --- HỆ THỐNG ANIMATION ---
         this.image = new Image();
         // GitHub Pages phân biệt hoa/thường → dùng "assets", không phải "Assets"
-        this.image.src = './assets/mini-chicken.png';
+        this.image.src = assetUrl('mini-chicken.png');
         
         this.frameX = 0;         // Khung hình hiện tại (0 hoặc 1)
         this.maxFrames = 2;      // Tổng số khung hình trong ảnh

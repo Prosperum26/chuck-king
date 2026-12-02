@@ -1,3 +1,5 @@
+import { assetUrl } from '../core/assets.js';
+
 export class HanChicken {
     constructor(x, y) {
         // Vị trí và kích thước (1x3 tiled: 32x96 pixel)
@@ -19,8 +21,7 @@ export class HanChicken {
         this.maxFrames = 2;
 
         // Load hình ảnh sprite sheet cho các animation
-        // GitHub Pages phân biệt hoa/thường → luôn dùng "assets" (lowercase).
-        const getAsset = (path) => new URL(path, import.meta.url).href;
+        
 
         this.animations = {};
 
@@ -35,7 +36,7 @@ export class HanChicken {
                 loaded: false,
             };
 
-            image.src = getAsset(src);
+            image.src = assetUrl(src);
             image.onload = () => {
                 anim.loaded = true;
             };
@@ -44,11 +45,11 @@ export class HanChicken {
         };
 
         // Idle: trái tim bay lượn
-        createAnimation('idle', '../../assets/chicken-heart.png', 2, 2);
+        createAnimation('idle', 'chicken-heart.png', 2, 2);
         // Fall: hiệu ứng gà hồn rơi
-        createAnimation('fall', '../../assets/Fall(G).png', 6, 10);
+        createAnimation('fall', 'Fall(G).png', 6, 10);
         // Kick: hiệu ứng gà đá + trái tim
-        createAnimation('kick', '../../assets/kick.png', 5, 10);
+        createAnimation('kick', 'kick.png', 5, 10);
 
         // Ảnh đang dùng để vẽ (mặc định là idle)
         this.spriteImage = null;

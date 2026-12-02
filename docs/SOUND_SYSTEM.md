@@ -86,8 +86,8 @@ eventTracker.off('jump', callbackFunction);
 
 To switch scenes during gameplay:
 ```javascript
-window.switchScene(2);  // Switch to Scene 2 music
-window.switchScene(1);  // Switch back to Scene 1 music
+window.chuckKing.switchScene(2);  // Switch to Scene 2 music
+window.chuckKing.switchScene(1);  // Switch back to Scene 1 music
 ```
 
 ## Audio Format Support

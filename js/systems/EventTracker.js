@@ -1,9 +1,10 @@
 export class EventTracker {
   constructor() {
     this.idleTime = 0;
-    this.lastInputTime = Date.now();
+    
     this.lastIdleTriggerTime = 0;
     this.idleTriggerCooldown = 8000;
+    this.idleThreshold = 7; // giây không input thì coi là idle
     this.fallCount = 0;
     this.lastTrackedFallCount = 0;
     this.lastFallZone = null;
@@ -47,13 +48,12 @@ export class EventTracker {
     });
   }
 
-  update(dt, player) {
-    const currentTime = Date.now();
-    this.idleTime = (currentTime - this.lastInputTime) / 1000;
+  /** Cộng dồn thời gian idle theo dt (giây) của game loop, nên tạm dừng/đổi tab không bị tính. */
+  update(dt) {
+    this.idleTime += dt;
   }
 
   onPlayerInput() {
-    this.lastInputTime = Date.now();
     this.idleTime = 0;
   }
 
@@ -91,7 +91,7 @@ export class EventTracker {
   }
 
   isIdle() {
-    return this.idleTime > 7;
+    return this.idleTime > this.idleThreshold;
   }
 
   canTriggerIdle() {

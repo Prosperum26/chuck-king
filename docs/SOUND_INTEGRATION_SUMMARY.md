@@ -59,7 +59,7 @@ eventTracker.on('conversation', () => soundManager.playConversation());
 - Menu theme plays on page load (DOMContentLoaded)
 - Menu theme stops when game starts
 - Background music plays during gameplay
-- Switchable between scenes with `window.switchScene(sceneNumber)`
+- Switchable between scenes with `window.chuckKing.switchScene(sceneNumber)`
 
 ### 5. ✅ Created Documentation
 **File:** `docs/SOUND_SYSTEM.md`
@@ -106,7 +106,7 @@ Your Game Structure:
    - Land → landing sound plays (if falling > 50% screen height)
 
 4. **Scene Change** (Future)
-   - Call `window.switchScene(2)` to switch music
+   - Call `window.chuckKing.switchScene(2)` to switch music
    - Background music changes smoothly
 
 ## Sound Volume Defaults
@@ -127,7 +127,7 @@ To verify everything works:
 5. ✅ Fall from height → Landing sound plays
 6. ✅ Jump on bouncy platform → Jump sound plays
 7. ✅ Switch volume → All sounds adjust
-8. ✅ Call window.switchScene(2) → Music changes
+8. ✅ Call window.chuckKing.switchScene(2) → Music changes
 
 ## Easy Customization
 

@@ -18,7 +18,7 @@ window.addEventListener('beforeunload', () => {
 
 // Click sound for menu buttons
 const clickSfx = new Audio();
-clickSfx.src = '../Assets/sound/SFX/minecraft_click.mp3';
+clickSfx.src = './assets/sound/SFX/minecraft_click.mp3';
 clickSfx.volume = 0.7;
 
 const bindButtonClickSound = () => {

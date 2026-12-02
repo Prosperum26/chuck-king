@@ -94,8 +94,8 @@ soundManager.toggleMute();  // Tắt tiếng hoàn toàn
 ### Chuyển Scene (Nâng Cao)
 ```javascript
 // Trong Console, gõ:
-window.switchScene(2);  // Chuyển sang Scene 2 music
-window.switchScene(1);  // Quay lại Scene 1 music
+window.chuckKing.switchScene(2);  // Chuyển sang Scene 2 music
+window.chuckKing.switchScene(1);  // Quay lại Scene 1 music
 ```
 
 ## 📊 Sơ Đồ Hệ Thống

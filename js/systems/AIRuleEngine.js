@@ -4,7 +4,7 @@
  * Triggers (Priority order):
  * 1. STUCK (Cao nhất): Người chơi rơi ≥ 3 lần ở cùng một khu vực
  * 2. FALL (Trung): Người chơi vừa rơi khỏi map
- * 3. IDLE (Thấp nhất): Không nhấn phím > 12 giây
+ * 3. IDLE (Thấp nhất): Không nhấn phím > EventTracker.idleThreshold giây
  */
 export class AIRuleEngine {
     constructor(aiMessageGenerator, eventTracker) {
@@ -55,7 +55,7 @@ export class AIRuleEngine {
             console.log(`🕳️ FALL trigger: Lần rơi thứ ${context.fallCount}`);
         }
         
-        // Priority 3: IDLE - Không nhấn phím > 12 giây (Thấp)
+        // Priority 3: IDLE - Không nhấn phím > EventTracker.idleThreshold giây (Thấp)
         if (!triggerType && this.eventTracker.isIdle() && this.eventTracker.canTriggerIdle()) {
             triggerType = 'idle';
             console.log(`😴 IDLE trigger: Chưa input ${Math.floor(context.idleTime)} giây`);

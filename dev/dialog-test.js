@@ -1,6 +1,6 @@
-import { AIMessageGenerator } from './systems/AIMessageGenerator.js';
-import { NPCDialogSystem } from './systems/NPCDialogSystem.js';
-import { AICallLogic } from './systems/AICallLogic.js';
+import { AIMessageGenerator } from '../js/systems/AIMessageGenerator.js';
+import { NPCDialogSystem } from '../js/systems/NPCDialogSystem.js';
+import { testAPI } from '../js/systems/LLMClient.js';
 
 // Modal elements
 const modal = document.getElementById('api-key-modal');
@@ -64,7 +64,7 @@ testApiBtn.addEventListener('click', async () => {
     showStatus('⏳ Đang kiểm tra API...', 'loading');
     testApiBtn.disabled = true;
 
-    const result = await AICallLogic.testAPI(apiKey, endpoint);
+    const result = await testAPI(apiKey, endpoint);
 
     testApiBtn.disabled = false;
 
@@ -96,7 +96,7 @@ saveApiBtn.addEventListener('click', async () => {
     showStatus('⏳ Đang kiểm tra API...', 'loading');
     saveApiBtn.disabled = true;
 
-    const result = await AICallLogic.testAPI(apiKey, endpoint);
+    const result = await testAPI(apiKey, endpoint);
 
     saveApiBtn.disabled = false;
 

@@ -155,23 +155,29 @@ AI có cooldown để tránh spam.
 
 ```
 js/
-├── main.js
+├── main.js                 # bootstrap: nối các hệ thống lại với nhau
+├── core/
+│   ├── assets.js           # đường dẫn + skin ảnh (nơi duy nhất biết thư mục assets/)
+│   └── MapLoader.js        # đọc map Tiled -> Platform/Enemy
 ├── engine/
-│   └── GameEngine.js
+│   └── GameEngine.js       # vòng lặp fixed-step 60Hz, input, vẽ
 ├── entities/
-│   ├── Player.js
+│   ├── Player.js           # vật lý + animation
 │   ├── Platform.js
-│   └── HanChicken.js
+│   ├── Enemy.js
+│   └── HanChicken.js       # NPC
 ├── systems/
 │   ├── Camera.js
-│   ├── EventTracker.js
-│   ├── AIRuleEngine.js
+│   ├── EventTracker.js     # jump/fall/idle + event bus
+│   ├── AIRuleEngine.js     # khi nào AI trêu
 │   ├── AIMessageGenerator.js
+│   ├── LLMClient.js        # gọi OpenAI-compatible / Gemini + testAPI
 │   ├── NPCDialogSystem.js
-│   ├── SoundManager.js
-│   └── APIKeyManager.js
+│   └── SoundManager.js
 └── ui/
-    └── UIManager.js
+    ├── UIManager.js        # HUD
+    └── ApiSettingsModal.js # modal nhập endpoint/key
+dev/                        # trang test thủ công (dialog, sound)
 ```
 
 ### 🧩 Design Philosophy

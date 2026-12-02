@@ -133,3 +133,39 @@ export async function callLLMText({
     }
 }
 
+
+const HTTP_ERROR_MESSAGES = {
+    401: 'API key không hợp lệ hoặc hết hạn.',
+    403: 'Không có quyền sử dụng API.',
+    429: 'Vượt quá giới hạn request (hết quota hoặc rate limit). Thử lại sau.',
+    500: 'Server API đang lỗi. Thử lại sau.',
+    502: 'Server API đang lỗi. Thử lại sau.',
+    503: 'Server API đang lỗi. Thử lại sau.',
+};
+
+/** Chuyển kết quả lỗi của callLLMText thành thông báo thân thiện cho người chơi. */
+function describeError(result) {
+    if (result.message === 'TIMEOUT') return 'API không phản hồi kịp (timeout).';
+    const status = /^HTTP (\d{3})$/.exec(result.message || '')?.[1];
+    if (status) return HTTP_ERROR_MESSAGES[status] ?? `API lỗi: HTTP ${status}`;
+    return result.message || 'Lỗi API không xác định.';
+}
+
+/** Kiểm tra endpoint + key bằng một request ngắn. Không lưu key ở đâu cả. */
+export async function testAPI(apiKey, endpoint, model = 'gpt-3.5-turbo') {
+    if (!apiKey?.trim()) return { success: false, message: 'API key không được để trống.' };
+    if (!endpoint?.trim()) return { success: false, message: 'API endpoint không được để trống.' };
+    if (apiKey.trim().length < 8) return { success: false, message: 'API key quá ngắn.' };
+    if (!endpoint.trim().startsWith('https://')) return { success: false, message: 'API endpoint phải dùng HTTPS.' };
+
+    const result = await callLLMText({
+        endpoint: endpoint.trim(),
+        apiKey: apiKey.trim(),
+        model,
+        prompt: 'Trả lời với một từ duy nhất: OK',
+        maxTokens: 5,
+    });
+    return result.success
+        ? { success: true, message: 'API key hợp lệ!' }
+        : { success: false, message: describeError(result) };
+}
