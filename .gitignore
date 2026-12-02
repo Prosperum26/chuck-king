@@ -18,7 +18,6 @@ yarn-error.log*
 Thumbs.db
 
 # Editor / IDE files
-.vscode/
 .idea/
 .vs/
 *.swp
@@ -44,3 +43,4 @@ out/
 # Test / coverage
 coverage/
 .nyc_output/
+.vscode/

@@ -1,21 +1,7 @@
-import { platformAssets } from '../core/assets.js';
+import { drawFlatPlatform, drawSlopePlatform } from '../core/platformArt.js';
 
-const TILE_SIZE = 32;
 const BREAK_DELAY_FRAMES = 90; // 1.5s @60fps
 const RESPAWN_DELAY_FRAMES = 60; // 1s @60fps
-
-/** Màu dự phòng khi ảnh chưa load xong. */
-const FALLBACK_COLORS = {
-    ice: '#A5F2F3',
-    bouncy: '#FF477E',
-    moving: '#F4D03F',
-    oneWay: '#2ECC71',
-    fake: '#3f10b6',
-    broken: '#7F8C8D',
-};
-const DEFAULT_COLOR = '#4A2C2A';
-
-const isReady = (img) => !!img && img.complete && img.naturalWidth > 0;
 
 export class Platform {
     /**
@@ -115,51 +101,12 @@ export class Platform {
     draw(ctx, camera) {
         if (this.isBroken) return;
         const { screenX, screenY } = camera.worldToScreen(this.x, this.y);
-        if (this.isSlope) this.drawSlope(ctx, screenX, screenY);
-        else this.drawFlat(ctx, screenX, screenY);
-    }
-
-    drawSlope(ctx, sx, sy) {
-        const img = this.type === 'slopeLeft' ? platformAssets.slopeLeft : platformAssets.slopeRight;
-        if (isReady(img)) {
-            ctx.drawImage(img, sx, sy, this.w, this.h);
+        if (this.isSlope) {
+            drawSlopePlatform(ctx, this.type, screenX, screenY, this.w, this.h);
             return;
         }
-        ctx.fillStyle = '#E67E22';
-        ctx.beginPath();
-        if (this.type === 'slopeLeft') {
-            ctx.moveTo(sx, sy);
-        } else {
-            ctx.moveTo(sx + this.w, sy);
-        }
-        ctx.lineTo(sx + this.w, sy + this.h);
-        ctx.lineTo(sx, sy + this.h);
-        ctx.fill();
-        ctx.strokeStyle = 'rgba(255,255,255,0.5)';
-        ctx.stroke();
-    }
-
-    drawFlat(ctx, sx, sy) {
-        const skins = platformAssets[this.type];
-        const numTiles = Math.max(1, Math.round(this.w / TILE_SIZE));
-
-        for (let i = 0; i < numTiles; i++) {
-            const tileX = sx + i * TILE_SIZE;
-            let img = null;
-            if (skins instanceof HTMLImageElement) img = skins;
-            else if (skins?.mid) {
-                if (numTiles === 1 || (i > 0 && i < numTiles - 1)) img = skins.mid;
-                else img = i === 0 ? skins.left : skins.right;
-            }
-
-            if (isReady(img)) {
-                ctx.drawImage(img, tileX, sy, TILE_SIZE, this.h);
-            } else {
-                ctx.fillStyle = FALLBACK_COLORS[this.type] ?? DEFAULT_COLOR;
-                ctx.fillRect(tileX, sy, TILE_SIZE, this.h);
-                ctx.strokeStyle = 'rgba(255,255,255,0.3)';
-                ctx.strokeRect(tileX, sy, TILE_SIZE, this.h);
-            }
-        }
+        // Bục vỡ rung lên khi đã bị kích hoạt
+        const shake = this.isTriggered ? (this.breakTimer % 6 < 3 ? -2 : 2) : 0;
+        drawFlatPlatform(ctx, this.type, screenX, screenY, this.w, this.h, shake);
     }
 }

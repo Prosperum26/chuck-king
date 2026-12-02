@@ -4,8 +4,9 @@
  * - Trêu chọc: nhận event 'npcTaunt' từ AIMessageGenerator (sau khi AIRuleEngine trigger)
  */
 export class NPCDialogSystem {
-    constructor(aiMessageGenerator) {
+    constructor(aiMessageGenerator, { onSpeak = null } = {}) {
         this.aiMessageGenerator = aiMessageGenerator;
+        this.onSpeak = onSpeak; // gọi mỗi khi NPC bắt đầu nói một dòng (để phát âm thanh)
         this.currentStage = 'intro';
         this.dialogBox = null;
         this.dialogContent = null;
@@ -204,6 +205,7 @@ export class NPCDialogSystem {
     }
 
     startTyping(message) {
+        this.onSpeak?.();
         if (!this.dialogContent) return;
         const raw = (message || '').toString().trim();
         const limited = raw.length > this.maxChars ? raw.slice(0, this.maxChars) : raw;

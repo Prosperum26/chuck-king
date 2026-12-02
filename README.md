@@ -50,7 +50,7 @@ https://prosperum26.github.io/chuck-king/
 ## 🛠 Tech Stack
 
 - **Rendering Engine:** HTML5 Canvas 2D
-- **Language:** Vanilla JavaScript (ES6+)
+- **Language:** Vanilla JavaScript (ES modules), Vite + Vitest
 - **Architecture:** Modular OOP
 - **AI System:** 
   - Rule-based event engine
@@ -61,44 +61,29 @@ https://prosperum26.github.io/chuck-king/
 
 ## ⚡ Quick Start
 
-### 1️⃣ Run Directly (No AI API)
+### 1️⃣ Chạy dev
 
-Mở file:
-
-```
-index.html
-```
-
-Hoặc vào thẳng:
-
-```
-game.html
-```
-
----
-
-### 2️⃣ Recommended: Run with Local Server
-
-Game dùng `fetch()` để load JSON map nên nên chạy qua HTTP:
+Cần Node.js 20+.
 
 ```bash
-python -m http.server 8000
+npm install
+npm run dev        # mở http://localhost:5173
 ```
 
-Hoặc:
+Menu ở `/`, game ở `/game.html`. Trang test thủ công: `/dev/dialog-test.html`, `/dev/sound-test.html`.
+
+### 2️⃣ Test & build
 
 ```bash
-npx http-server
+npm test           # Vitest: physics, EventTracker, AIRuleEngine, MapLoader
+npm run build      # xuất ra dist/ (đường dẫn tương đối, dùng được trên GitHub Pages)
+npm run preview    # xem thử bản build
 ```
 
-Sau đó mở:
-
-```
-http://localhost:8000
-```
+Push lên `main` sẽ tự test, build và deploy qua `.github/workflows/deploy.yml`
+(bật **Settings → Pages → Source: GitHub Actions** một lần).
 
 ---
-
 ### 3️⃣ Enable AI API (Optional)
 
 Trong game có modal cấu hình:

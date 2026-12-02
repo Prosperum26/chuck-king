@@ -1,3 +1,6 @@
+/* Trang game + trang dev. Token và thành phần pixel nằm ở theme.css */
+@import url("./theme.css");
+
 * {
   margin: 0;
   padding: 0;
@@ -5,365 +8,342 @@
 }
 
 body {
-  font-family: "Arial", sans-serif;
-  /* updated page background to a deep space gradient */
-  background: linear-gradient(135deg, #0a0f1e 0%, #1a2238 100%);
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden; /* Chặn thanh cuộn */
-}
-
-#game-container {
-  position: relative;
+  font-family: var(--font-body);
+  font-size: 20px;
+  background: var(--night-900);
   width: 100vw;
   height: 100vh;
   overflow: hidden;
 }
 
-#game-background {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  /* Xác định tỉ lệ khung hình */
-  aspect-ratio: 16 / 9;
-  /* Đảm bảo nội dung bên trong không bị méo */
-  object-fit: contain;
-  background: url("../assets/DAy-0000.jpg");
-  background-size: cover;
-  background-repeat: repeat-y;
-  background-position: 0 0;
-  background-color: #2c3e50;
-  z-index: 0;
-  pointer-events: none;
+body.game-page {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ===== Khung game: giữ tỉ lệ 16:9, căn giữa ===== */
+#game-container {
+  position: relative;
+  width: min(100vw, 100vh * 16 / 9);
+  height: min(100vh, 100vw * 9 / 16);
+  overflow: hidden;
+  background: var(--night-900);
 }
 
 #game-canvas {
   display: block;
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  position: absolute;
-  top: 0;
-  left: 0;
   image-rendering: pixelated;
-  box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
-  z-index: 1;
-  background-color: transparent;
 }
 
 #ui-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   pointer-events: none;
   z-index: 3;
 }
 
-#ai-dialog {
+/* ===== HUD ===== */
+#stats {
   position: absolute;
-  top: 20px;
-  left: 50%;
-  transform: translateX(-50%);
-  background: rgba(0, 0, 0, 0.9);
-  border: 2px solid #ff6b6b;
-  border-radius: 10px;
-  padding: 15px 20px;
-  max-width: 90%;
-  pointer-events: auto;
-  z-index: 15;
-  animation: slideIn 0.3s ease-out;
+  top: 16px;
+  right: 16px;
+  padding: 10px 14px;
+  font-family: var(--font-body);
+  font-size: 26px;
+  line-height: 1.3;
+  background: var(--wood-800);
+  color: var(--paper);
+  box-shadow: 0 0 0 var(--px) var(--wood-900), inset var(--px) var(--px) 0 0 var(--wood-700);
 }
 
-#ai-dialog.hidden {
-  display: none;
-}
-
-#ai-dialog-content {
-  color: #ff6b6b;
-  font-size: 14px;
-  font-weight: bold;
-  text-align: center;
-  line-height: 1.4;
+#stats span {
+  color: var(--gold);
 }
 
 #controls {
   position: absolute;
-  bottom: 20px;
-  right: 20px;
-  pointer-events: auto;
+  bottom: 16px;
+  right: 16px;
   display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-  z-index: 15;
+  gap: 16px;
+  pointer-events: auto;
 }
 
 .control-btn {
-  background: rgba(0, 0, 0, 0.7);
-  color: white;
-  border: 2px solid #666;
-  padding: 8px 15px;
-  border-radius: 5px;
+  font-family: var(--font-body);
+  font-size: 22px;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--wood-700);
+  border: 0;
+  padding: 10px 12px;
   cursor: pointer;
-  font-size: 12px;
-  transition: all 0.2s;
+  box-shadow: 0 0 0 var(--px) var(--wood-900), inset var(--px) var(--px) 0 0 var(--wood-600);
 }
 
 .control-btn:hover {
-  background: rgba(0, 0, 0, 0.9);
-  border-color: #888;
+  background: var(--wood-600);
+}
+
+.control-btn:focus-visible {
+  outline: var(--px) solid var(--gold);
+  outline-offset: var(--px);
 }
 
 .control-btn.muted {
-  background: rgba(100, 0, 0, 0.7);
-  border-color: #ff0000;
+  background: #6b2323;
 }
 
-/* Demo dialog triggers (test intro / stage / ending) */
-.demo-dialogs {
-    position: absolute;
-    bottom: 20px;
-    left: 20px;
-    pointer-events: auto;
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    flex-wrap: wrap;
-    z-index: 15;
-}
-.demo-dialogs .demo-label {
-    font-size: 11px;
-    color: #888;
-    margin-right: 4px;
-}
-.demo-dialogs .demo-btn {
-    background: rgba(0, 100, 150, 0.4);
-    color: #00d4ff;
-    border: 1px solid #00d4ff;
-    padding: 4px 10px;
-    border-radius: 4px;
-    cursor: pointer;
-    font-size: 11px;
-}
-.demo-dialogs .demo-btn:hover {
-    background: rgba(0, 150, 200, 0.5);
-}
-
-#stats {
+/* ===== Hộp thoại NPC / AI ===== */
+.npc-dialog-box {
   position: absolute;
-  top: 20px;
-  right: 20px;
-  background: rgba(0, 0, 0, 0.7);
-  padding: 10px 15px;
-  border-radius: 5px;
-  color: white;
-  font-size: 12px;
-  line-height: 1.6;
-  pointer-events: none;
-  z-index: 15;
+  left: 50%;
+  bottom: 56px;
+  transform: translateX(-50%);
+  width: min(760px, 88%);
+  padding: 14px 18px 18px;
+  pointer-events: auto;
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 var(--px) var(--wood-800),
+    0 0 0 calc(2 * var(--px)) var(--wood-500),
+    0 12px 0 calc(2 * var(--px)) rgba(0, 0, 0, 0.35);
+  animation: dialogPop 0.18s steps(4);
 }
 
-#stats span {
-  color: #ff6b6b;
-  font-weight: bold;
-}
-
-@keyframes slideIn {
-  from {
-    opacity: 0;
-    transform: translateX(-50%) translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(-50%) translateY(0);
-  }
-}
-
-/* ===== API Key Modal Styles ===== */
-.modal {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(0, 0, 0, 0.8);
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  z-index: 200;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-}
-
-.modal.hidden {
+.npc-dialog-box.hidden {
   display: none;
 }
 
-.modal-content {
-  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
-  border: 2px solid #00d4ff;
-  border-radius: 12px;
-  width: min(92vw, 360px);
-  max-width: 360px;
-  max-height: 90vh;
-  overflow-y: auto;
-  box-shadow: 0 12px 40px rgba(0, 212, 255, 0.25);
-  animation: modalSlideIn 0.4s ease-out;
+.npc-dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
 }
 
-@keyframes modalSlideIn {
+.npc-name {
+  font-family: var(--font-body);
+  font-size: 24px;
+  color: var(--paper);
+  background: var(--wood-600);
+  padding: 6px 10px;
+  box-shadow: 0 0 0 var(--px) var(--wood-800);
+}
+
+.npc-dialog-close-btn {
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  color: var(--paper);
+  background: var(--danger);
+  border: 0;
+  cursor: pointer;
+  box-shadow: 0 0 0 var(--px) var(--wood-800);
+}
+
+.npc-dialog-close-btn:hover {
+  filter: brightness(1.15);
+}
+
+.npc-dialog-text {
+  font-family: var(--font-body);
+  font-size: 28px;
+  line-height: 1.2;
+  min-height: 2.4em;
+  word-break: break-word;
+}
+
+.npc-dialog-footer:empty {
+  display: none;
+}
+
+@keyframes dialogPop {
   from {
+    transform: translateX(-50%) translateY(12px);
     opacity: 0;
-    transform: scale(0.9) translateY(-20px);
   }
   to {
+    transform: translateX(-50%) translateY(0);
     opacity: 1;
-    transform: scale(1) translateY(0);
   }
 }
 
-.modal-header {
-  padding: 14px 16px;
-  border-bottom: 1px solid rgba(0, 212, 255, 0.3);
-  background: rgba(0, 212, 255, 0.05);
+/* ===== Modal cấu hình API ===== */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(11, 14, 31, 0.88);
+}
+
+.modal-content {
+  width: min(520px, 100%);
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 24px;
+  background: var(--wood-600);
+  color: var(--paper);
+  box-shadow:
+    0 0 0 var(--px) var(--wood-900),
+    inset var(--px) var(--px) 0 0 var(--wood-500),
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--wood-700);
+  scrollbar-color: var(--wood-400) var(--wood-800);
 }
 
 .modal-header h2 {
-  color: #00d4ff;
-  font-size: 1.1rem;
-  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--gold);
+  text-shadow: 2px 2px 0 var(--wood-800);
+}
+
+.modal-header p {
+  margin-top: 6px;
+  color: var(--paper-dim);
 }
 
 .modal-body {
-  padding: 14px 16px;
+  margin-top: 16px;
 }
 
 .modal-description {
-  color: #ccc;
-  font-size: 0.8rem;
-  margin-bottom: 12px;
-  line-height: 1.4;
+  line-height: 1.2;
+  margin-bottom: 16px;
+}
+
+.modal-description a,
+.modal-help a {
+  color: var(--gold);
 }
 
 .form-group {
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .form-group label {
   display: block;
-  color: #00d4ff;
-  font-size: 0.75rem;
-  font-weight: 600;
-  margin-bottom: 4px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--paper);
+}
+
+.form-group small {
+  display: block;
+  margin-top: 6px;
+  color: var(--paper-dim);
+  font-size: 18px;
+  line-height: 1.1;
 }
 
 .form-input {
   width: 100%;
-  padding: 8px 10px;
-  border: 2px solid rgba(0, 212, 255, 0.3);
-  border-radius: 6px;
-  background: rgba(0, 0, 0, 0.3);
-  color: white;
-  font-size: 0.8rem;
-  transition: all 0.3s ease;
-  font-family: "Courier New", monospace;
-}
-
-.form-input:focus {
-  outline: none;
-  border-color: #00d4ff;
-  background: rgba(0, 212, 255, 0.05);
-  box-shadow: 0 0 10px rgba(0, 212, 255, 0.2);
+  font-family: var(--font-body);
+  font-size: 20px;
+  color: var(--paper);
+  background: var(--wood-900);
+  border: 0;
+  padding: 8px 12px;
+  box-shadow: 0 0 0 var(--px) var(--wood-800), inset var(--px) var(--px) 0 0 #000;
 }
 
 .form-input::placeholder {
-  color: rgba(200, 200, 200, 0.5);
+  color: var(--wood-400);
+}
+
+.form-input:focus-visible {
+  outline: var(--px) solid var(--gold);
+  outline-offset: var(--px);
 }
 
 .api-status {
-  padding: 12px 14px;
-  border-radius: 8px;
-  margin-bottom: 15px;
-  font-size: 13px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.api-status.hidden {
-  display: none;
-}
-
-.modal-help {
-  background: rgba(0, 212, 255, 0.08);
-  padding: 8px 10px;
-  margin: 8px 0;
-  border-radius: 6px;
-  font-size: 0.75rem;
-  color: #b0c4de;
-}
-.modal-help ul {
-  margin: 4px 0 0 16px;
-  padding: 0;
+  margin: 12px 0;
+  padding: 8px 12px;
+  font-size: 20px;
+  background: var(--wood-800);
+  box-shadow: 0 0 0 var(--px) var(--wood-900);
 }
 
 .api-status.success {
-  background: rgba(39, 159, 110, 0.2);
-  border: 1px solid #279f6e;
-  color: #4adeaa;
+  color: var(--ok);
 }
 
 .api-status.error {
-  background: rgba(239, 68, 68, 0.2);
-  border: 1px solid #ef4444;
-  color: #f87171;
+  color: #ff8a80;
 }
 
 .api-status.loading {
-  background: rgba(0, 212, 255, 0.2);
-  border: 1px solid #00d4ff;
-  color: #7dd3fc;
+  color: var(--info);
 }
 
-#test-api-btn {
-  width: 100%;
-  margin-bottom: 8px;
+.modal-help {
+  margin-top: 16px;
+  padding: 12px;
+  font-size: 20px;
+  background: var(--wood-700);
+}
+
+.modal-help ul {
+  margin: 8px 0 0 20px;
 }
 
 .modal-footer {
-  padding: 12px 16px;
-  border-top: 1px solid rgba(0, 212, 255, 0.3);
-  background: rgba(0, 212, 255, 0.02);
-  display: flex;
-  gap: 8px;
-  justify-content: space-between;
-}
-
-.modal-footer-settings.hidden,
-.modal-footer-start.hidden {
-  display: none;
+  margin-top: 20px;
 }
 
 .modal-footer > div {
   display: flex;
-  gap: 8px;
-  flex: 1;
-  justify-content: flex-end;
+  gap: 16px;
 }
 
-.btn {
-  padding: 8px 16px;
-  border: none;
-  border-radius: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: all 0.3s ease;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+.modal-footer .btn {
   flex: 1;
+}
+
+/* Nút: dùng chung cho modal + trang dev */
+.btn {
+  font-family: var(--font-body);
+  font-size: 24px;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: var(--paper);
+  background: var(--wood-700);
+  border: 0;
+  padding: 12px 14px;
+  cursor: pointer;
+  text-shadow: 2px 2px 0 var(--wood-900);
+  box-shadow: 0 0 0 var(--px) var(--wood-900), inset var(--px) var(--px) 0 0 var(--wood-500);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--wood-500);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(var(--px));
+}
+
+.btn:focus-visible {
+  outline: var(--px) solid var(--gold);
+  outline-offset: var(--px);
 }
 
 .btn:disabled {
@@ -372,183 +352,38 @@ body {
 }
 
 .btn-primary {
-  background: linear-gradient(135deg, #00d4ff 0%, #0099cc 100%);
-  color: #000;
+  color: var(--ink);
+  text-shadow: none;
+  background: var(--gold);
+  box-shadow: 0 0 0 var(--px) var(--wood-900), inset var(--px) var(--px) 0 0 #ffe08a,
+    inset calc(-1 * var(--px)) calc(-1 * var(--px)) 0 0 var(--gold-dark);
 }
 
 .btn-primary:hover:not(:disabled) {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 24px rgba(0, 212, 255, 0.4);
+  background: #ffd45e;
 }
 
-.btn-primary:active:not(:disabled) {
-  transform: translateY(0);
-}
-
-.btn-secondary {
-  background: rgba(0, 212, 255, 0.2);
-  color: #00d4ff;
-  border: 2px solid #00d4ff;
+#test-api-btn {
   width: 100%;
 }
 
-.btn-secondary:hover:not(:disabled) {
-  background: rgba(0, 212, 255, 0.3);
+/* ===== Trang dev (dev/dialog-test.html) ===== */
+.api-mode-label {
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  color: var(--gold);
 }
 
-.btn-outline {
-  background: transparent;
-  color: #ccc;
-  border: 2px solid #666;
-}
+@media (max-width: 600px) {
+  .npc-dialog-text {
+    font-size: 22px;
+  }
 
-.btn-outline:hover:not(:disabled) {
-  border-color: #00d4ff;
-  color: #00d4ff;
-  background: rgba(0, 212, 255, 0.1);
-}
+  #stats {
+    font-size: 8px;
+  }
 
-#game-container.hidden {
-  display: none;
-}
-
-/* ===== NPC Dialog Box Styling ===== */
-.npc-dialog-box {
-    position: absolute;
-    top: 20px;
-    left: 50%;
-    transform: translateX(-50%);
-    background: linear-gradient(135deg, #1e1e2e 0%, #2a2a3e 100%);
-    border: 3px solid #00d4ff;
-    border-radius: 15px;
-    box-shadow: 0 0 30px rgba(0, 212, 255, 0.5), inset 0 0 20px rgba(0, 212, 255, 0.1);
-    width: 60%;
-    max-width: 500px;
-    pointer-events: auto;
-    z-index: 20;
-    animation: dialogSlideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.npc-dialog-box.hidden {
-    display: none;
-}
-
-.npc-dialog-box.show {
-    animation: dialogSlideUp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-.npc-dialog-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 10px 15px;
-    background: rgba(0, 212, 255, 0.15);
-    border-bottom: 2px solid #00d4ff;
-    border-radius: 12px 12px 0 0;
-}
-
-.npc-name {
-    font-size: 13px;
-    font-weight: bold;
-    color: #00d4ff;
-    text-shadow: 0 0 10px rgba(0, 212, 255, 0.5);
-    letter-spacing: 1px;
-}
-
-.npc-dialog-close-btn {
-    background: rgba(255, 107, 107, 0.2);
-    border: 2px solid #ff6b6b;
-    color: #ff6b6b;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    cursor: pointer;
-    font-size: 16px;
-    font-weight: bold;
-    transition: all 0.2s;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.npc-dialog-close-btn:hover {
-    background: rgba(255, 107, 107, 0.4);
-    transform: scale(1.1);
-}
-
-.npc-dialog-body {
-    padding: 15px 20px;
-    min-height: 70px;
-    max-height: 200px;
-    display: flex;
-    align-items: center;
-    background: rgba(0, 0, 0, 0.4);
-    overflow-y: auto;
-}
-
-.npc-dialog-text {
-    color: #e0e0e0;
-    font-size: 14px;
-    font-weight: 500;
-    line-height: 1.5;
-    text-align: center;
-    word-wrap: break-word;
-    width: 100%;
-    white-space: pre-wrap;
-    animation: fadeIn 0.3s ease-in;
-}
-
-.npc-dialog-footer {
-    padding: 10px 15px;
-    background: rgba(0, 212, 255, 0.08);
-    border-top: 2px solid #00d4ff;
-    border-radius: 0 0 12px 12px;
-    display: flex;
-    gap: 10px;
-    justify-content: flex-end;
-    min-height: 0;
-}
-
-.npc-dialog-btn {
-    display: none;
-}
-
-/* Animations */
-@keyframes dialogSlideUp {
-    from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(50px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-    }
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-    }
-    to {
-        opacity: 1;
-    }
-}
-
-@keyframes slideIn {
-    from {
-        opacity: 0;
-        transform: translateX(-50%) translateY(-10px);
-    }
-    to {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-    }
-}
-
-
-body.game-page {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  .modal-footer > div {
+    flex-direction: column;
+  }
 }

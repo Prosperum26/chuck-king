@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>Chuck King</title>
+  <rect width="16" height="16" fill="#151a3a"/>
+  <!-- vương miện -->
+  <path fill="#2a1912" d="M3 1h2v1h1v1h1V1h2v2h1V2h1V1h2v5H3z"/>
+  <path fill="#f5c542" d="M4 2h1v3H4zM7 1h2v4H7zM11 2h1v3h-1zM4 4h8v2H4z"/>
+  <rect x="4" y="5" width="8" height="1" fill="#b8860b"/>
+  <!-- đầu gà -->
+  <path fill="#2a1912" d="M3 6h10v1h1v6h-1v1H3v-1H2V7h1z"/>
+  <path fill="#fff6d9" d="M3 7h10v6H3z"/>
+  <rect x="3" y="12" width="10" height="1" fill="#e8d9a8"/>
+  <!-- mắt -->
+  <rect x="5" y="8" width="2" height="2" fill="#2a1912"/>
+  <rect x="9" y="8" width="2" height="2" fill="#2a1912"/>
+  <rect x="5" y="8" width="1" height="1" fill="#fff6d9"/>
+  <rect x="9" y="8" width="1" height="1" fill="#fff6d9"/>
+  <!-- mỏ + lông mày giận -->
+  <rect x="6" y="10" width="4" height="2" fill="#f08a24"/>
+  <rect x="7" y="11" width="2" height="1" fill="#b8620f"/>
+  <path fill="#d9534f" d="M4 7h3v1H4zM9 7h3v1H9z"/>
+</svg>

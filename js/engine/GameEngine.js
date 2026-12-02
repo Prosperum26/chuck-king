@@ -1,4 +1,5 @@
 import { Camera } from '../systems/Camera.js';
+import { Background } from '../core/Background.js';
 
 const MAP_WIDTH = 1920;
 const MAP_HEIGHT = 4320;
@@ -25,6 +26,7 @@ export class GameEngine {
         this.npcDialogSystem = npcDialogSystem;
 
         this.camera = new Camera(MAP_WIDTH, MAP_HEIGHT, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+        this.background = new Background(VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
 
         this.accumulator = 0;
         this.lastTime = 0;
@@ -78,7 +80,8 @@ export class GameEngine {
     loop(now) {
         if (!this.running) return;
 
-        const frameTime = Math.min(now - this.lastTime, MAX_FRAME_TIME);
+        // rAF timestamp có thể nhỏ hơn lastTime ở frame đầu tiên nên chặn không cho âm
+        const frameTime = Math.max(0, Math.min(now - this.lastTime, MAX_FRAME_TIME));
         this.lastTime = now;
 
         this.accumulator += frameTime;
@@ -137,7 +140,8 @@ export class GameEngine {
 
     draw() {
         const { ctx, camera } = this;
-        ctx.clearRect(0, 0, VIEWPORT_WIDTH, VIEWPORT_HEIGHT);
+        const climbable = MAP_HEIGHT - VIEWPORT_HEIGHT;
+        this.background.draw(ctx, 1 - camera.y / climbable, performance.now());
 
         const drawVisible = (list) => {
             for (const e of list) {

@@ -1,0 +1,45 @@
+/*
+ * Chuck King - design tokens dùng chung (menu + game).
+ * Phong cách: pixel-art ấm, gỗ nâu + giấy kem + vàng, nền đêm xanh thẫm (khớp ảnh menu).
+ * Font: "Press Start 2P" cho tiêu đề/nút (chỉ chữ Latin), "VT323" cho đoạn văn (có dấu tiếng Việt).
+ */
+@import url("https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap");
+
+:root {
+  /* Gỗ */
+  --wood-900: #1f120c;
+  --wood-800: #2a1912;
+  --wood-700: #42291c;
+  --wood-600: #5a3826;
+  --wood-500: #8c5a40;
+  --wood-400: #b07a52;
+
+  /* Giấy & chữ */
+  --paper: #fff6d9;
+  --paper-dim: #e8d9a8;
+  --ink: #2a1912;
+
+  /* Nhấn */
+  --gold: #f5c542;
+  --gold-dark: #b8860b;
+  --danger: #d9534f;
+  --ok: #7fbf5a;
+  --info: #6fa8dc;
+
+  /* Nền đêm */
+  --night-900: #0b0e1f;
+  --night-700: #151a3a;
+  --night-500: #25305e;
+
+  --font-pixel: "Press Start 2P", "Courier New", monospace;
+  --font-body: "VT323", "Courier New", monospace;
+
+  --px: 4px; /* một "điểm ảnh" của UI */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

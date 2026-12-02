@@ -12,6 +12,11 @@ import {
 } from '../config/NPCDialogConfig.js';
 import { callLLMText } from './LLMClient.js';
 
+/** Log chỉ hiện khi chạy dev, bản build không in gì. */
+const debugLog = (...args) => {
+    if (import.meta.env.DEV) console.log(...args);
+};
+
 /** Dialog type keys */
 export const DIALOG_TYPES = ['intro', 'stage1', 'stage2', 'stage3', 'ending'];
 
@@ -55,12 +60,12 @@ export class AIMessageGenerator {
             if (this.apiEndpoint && this.apiKey) {
                 const pooled = this.getRandomTaunt(triggerType);
                 if (pooled) {
-                    console.log(`[AIMessageGenerator] 🤖 AI(${triggerType}) -> "${pooled}"`);
+                    debugLog(`[AIMessageGenerator] 🤖 AI(${triggerType}) -> "${pooled}"`);
                     this.currentMessage = pooled;
                     this.dispatchMessage(pooled);
                     return;
                 }
-                console.log('[AIMessageGenerator] ℹ️ AI taunt pool empty -> fallback DEFAULT');
+                debugLog('[AIMessageGenerator] ℹ️ AI taunt pool empty -> fallback DEFAULT');
             }
         } catch (error) {
             console.warn('[AIMessageGenerator] AI taunt pool failed, using hardcoded:', error.message);
@@ -70,7 +75,7 @@ export class AIMessageGenerator {
         const messages = this.hardcodedMessages[triggerType] || this.hardcodedMessages.fall;
         const randomMessage = messages[Math.floor(Math.random() * messages.length)];
         this.currentMessage = randomMessage;
-        console.log(`[AIMessageGenerator] 💬 DEFAULT(${triggerType}): "${randomMessage}"`);
+        debugLog(`[AIMessageGenerator] 💬 DEFAULT(${triggerType}): "${randomMessage}"`);
         this.dispatchMessage(randomMessage);
     }
     
@@ -83,12 +88,12 @@ export class AIMessageGenerator {
         this.currentStageKey = key;
 
         if (!this.apiEndpoint || !this.apiKey) {
-            console.log(`[AIMessageGenerator] 💬 DEFAULT(taunt batch) - no API config, will use hardcoded per trigger`);
+            debugLog(`[AIMessageGenerator] 💬 DEFAULT(taunt batch) - no API config, will use hardcoded per trigger`);
             return { success: false, message: 'NO_API' };
         }
 
         if (this.tauntBatchPrefetched && this.aiFallTaunts.length + this.aiIdleTaunts.length > 0) {
-            console.log(`[AIMessageGenerator] 🤖 AI(taunt batch) already prefetched (fall:${this.aiFallTaunts.length}, idle:${this.aiIdleTaunts.length})`);
+            debugLog(`[AIMessageGenerator] 🤖 AI(taunt batch) already prefetched (fall:${this.aiFallTaunts.length}, idle:${this.aiIdleTaunts.length})`);
             return {
                 success: true,
                 message: 'CACHED',
@@ -96,7 +101,7 @@ export class AIMessageGenerator {
             };
         }
         if (this.tauntBatchPrefetchInProgress) {
-            console.log('[AIMessageGenerator] ⏳ AI(taunt batch) prefetch in progress...');
+            debugLog('[AIMessageGenerator] ⏳ AI(taunt batch) prefetch in progress...');
             return { success: false, message: 'IN_PROGRESS' };
         }
 
@@ -104,7 +109,7 @@ export class AIMessageGenerator {
         try {
             const result = await this.callTauntBatchPrompt();
             if (!result.success) return result;
-            console.log(
+            debugLog(
                 `[AIMessageGenerator] ✅ AI(taunt batch) prefetched fall:${this.aiFallTaunts.length}, idle:${this.aiIdleTaunts.length}`
             );
             return {
@@ -264,13 +269,13 @@ export class AIMessageGenerator {
         if (this.dialogPrefetchDone && this.prefetchedDialogs?.dialogsByType?.[dialogType]) {
             dialogs = this.prefetchedDialogs.dialogsByType[dialogType];
             if (dialogs && dialogs.length > 0) {
-                console.log(`[AIMessageGenerator] 🤖 AI(dialog:${dialogType}) from prefetched cache (${dialogs.length} lines)`);
+                debugLog(`[AIMessageGenerator] 🤖 AI(dialog:${dialogType}) from prefetched cache (${dialogs.length} lines)`);
                 npcName = this.prefetchedDialogs.npcName || defaultData.npcName;
             }
         }
 
         if (!dialogs) {
-            console.log(`[AIMessageGenerator] 💬 DEFAULT(dialog:${dialogType})`);
+            debugLog(`[AIMessageGenerator] 💬 DEFAULT(dialog:${dialogType})`);
             dialogs = [...defaultData.dialogs];
         } else {
             dialogs = [...dialogs];
@@ -291,16 +296,16 @@ export class AIMessageGenerator {
      */
     async prefetchAllDialogs() {
         if (this.dialogPrefetchDone) {
-            console.log('[AIMessageGenerator] 🤖 AI(dialogs) already prefetched');
+            debugLog('[AIMessageGenerator] 🤖 AI(dialogs) already prefetched');
             return { success: true, message: 'CACHED' };
         }
         if (this.dialogPrefetchInProgress) {
-            console.log('[AIMessageGenerator] ⏳ AI(dialogs) prefetch in progress...');
+            debugLog('[AIMessageGenerator] ⏳ AI(dialogs) prefetch in progress...');
             return { success: false, message: 'IN_PROGRESS' };
         }
 
         if (!this.apiEndpoint || !this.apiKey) {
-            console.log('[AIMessageGenerator] 💬 DEFAULT(dialogs) - no API config, using built-in dialogs');
+            debugLog('[AIMessageGenerator] 💬 DEFAULT(dialogs) - no API config, using built-in dialogs');
             this.dialogPrefetchDone = true;
             this.prefetchedDialogs = null;
             return { success: false, message: 'NO_API' };
@@ -335,7 +340,7 @@ export class AIMessageGenerator {
 
             this.prefetchedDialogs = parsed;
             this.dialogPrefetchDone = true;
-            console.log('[AIMessageGenerator] ✅ AI(dialogs) prefetched for whole game');
+            debugLog('[AIMessageGenerator] ✅ AI(dialogs) prefetched for whole game');
             return { success: true, message: 'OK' };
         } finally {
             this.dialogPrefetchInProgress = false;

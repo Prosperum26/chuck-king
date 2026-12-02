@@ -1,3 +1,5 @@
+> Lưu ý: cách chạy hiện tại (npm + Vite) nằm trong README.md và docs/RUN_GUIDE.md. Các lệnh server cũ bên dưới đã lỗi thời.
+
 # 🚀 Setup Guide - Chuck King
 
 > **Hướng dẫn setup môi trường theo 3 subteam (static frontend + backend qua Firebase/API)**

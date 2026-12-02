@@ -3,21 +3,21 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="assets/icon.png" />
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
     <title>Chuck King - Start</title>
     <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles/menu.css">
+    <link rel="stylesheet" href="/styles/menu.css">
 </head>
 <body>
 
     <div class="game-container">
 
         <div id="main-menu" class="menu-box">
-            <button class="pixel-btn" onclick="openScreen('start-screen')">START</button>
+            <button class="pixel-btn" data-open="start-screen">START</button>
             <br>
-            <button class="pixel-btn" onclick="openScreen('about-screen')">ABOUT US</button>
+            <button class="pixel-btn" data-open="about-screen">ABOUT US</button>
             <br>
-            <button class="pixel-btn" onclick="openScreen('story-screen')">SETTING</button>
+            <button class="pixel-btn" data-open="story-screen">SETTING</button>
         </div>
 
         <div id="start-screen" class="screen-overlay">
@@ -30,11 +30,11 @@
                 <input type="text" id="playerName" placeholder="">
                 <div class="btn-group">
                     <br>
-                    <button class="pixel-btn" onclick="startGame()">GET READY!</button>
+                    <button class="pixel-btn" data-start>GET READY!</button>
                     <pre>
 
                     </pre>
-                    <button class="pixel-btn" onclick="closeScreen('start-screen')">BACK</button>
+                    <button class="pixel-btn" data-close="start-screen">BACK</button>
                 </div>
             </div>
         </div>
@@ -83,7 +83,7 @@
                 </ul>
 
                 <br>
-                <button class="pixel-btn" onclick="closeScreen('about-screen')">BACK</button>
+                <button class="pixel-btn" data-close="about-screen">BACK</button>
             </div>
         </div>
 
@@ -94,31 +94,11 @@
                     WE DID NOT UPDATE!
                 </p>
                 <br> <br>
-                <button class="pixel-btn" onclick="closeScreen('story-screen')">BACK</button>
+                <button class="pixel-btn" data-close="story-screen">BACK</button>
             </div>
         </div>
     </div>
 
-    <script>
-        function openScreen(screenId) {
-            document.getElementById(screenId).classList.add('active');
-        }
-
-        function closeScreen(screenId) {
-            document.getElementById(screenId).classList.remove('active');
-        }
-
-        function startGame() {
-            var name = document.getElementById('playerName').value;
-
-            if (name.trim() === "") {
-                alert("PLEASE INSERT YOUR NAME!");
-            } else {
-                localStorage.setItem('playerName', name);
-                window.location.href = 'game.html';
-            }
-        }
-    </script>
-    <script src="js/menuSound.js"></script>
+    <script type="module" src="/js/menu.js"></script>
 </body>
 </html>

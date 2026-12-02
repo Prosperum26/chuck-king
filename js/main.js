@@ -2,7 +2,7 @@ import { GameEngine } from './engine/GameEngine.js';
 import { Player } from './entities/Player.js';
 import { Platform } from './entities/Platform.js';
 import { HanChicken } from './entities/HanChicken.js';
-import { loadMap } from './core/MapLoader.js';
+import { buildWorld } from './core/MapLoader.js';
 import { EventTracker } from './systems/EventTracker.js';
 import { AIRuleEngine } from './systems/AIRuleEngine.js';
 import { AIMessageGenerator } from './systems/AIMessageGenerator.js';
@@ -22,8 +22,8 @@ const STAGE_KEYS = { easy: 'stage1', medium: 'stage2', hard: 'stage3', boss: 'st
 const eventTracker = new EventTracker();
 const aiMessageGenerator = new AIMessageGenerator();
 const aiRuleEngine = new AIRuleEngine(aiMessageGenerator, eventTracker);
-const npcDialogSystem = new NPCDialogSystem(aiMessageGenerator);
 const soundManager = new SoundManager();
+const npcDialogSystem = new NPCDialogSystem(aiMessageGenerator, { onSpeak: () => soundManager.playConversation() });
 const uiManager = new UIManager();
 
 const canvas = document.getElementById('game-canvas');
@@ -49,7 +49,6 @@ eventTracker.on('jump', () => soundManager.playJump());
 eventTracker.on('bounce', () => soundManager.playJump());
 eventTracker.on('fall', () => soundManager.playFall());
 eventTracker.on('walk', ({ direction }) => soundManager.playWalkSound(currentScene, direction));
-eventTracker.on('conversation', () => soundManager.playConversation());
 
 function switchScene(sceneNumber) {
     currentScene = sceneNumber;
@@ -97,18 +96,19 @@ const modal = new ApiSettingsModal({
 document.getElementById('mute-ai-btn').addEventListener('click', (e) => {
     aiRuleEngine.toggleMute();
     const muted = aiRuleEngine.isMuted();
-    e.currentTarget.textContent = muted ? '🔊 Unmute AI' : '🔇 Mute AI';
+    e.currentTarget.textContent = muted ? 'Bật AI' : 'Tắt AI';
     e.currentTarget.classList.toggle('muted', muted);
+    e.currentTarget.setAttribute('aria-pressed', String(muted));
 });
 
 // ===== Bootstrap =====
-async function init() {
+function init() {
     let platforms;
     let enemies = [];
     let mapError = null;
 
     try {
-        ({ platforms, enemies } = await loadMap());
+        ({ platforms, enemies } = buildWorld());
     } catch (err) {
         console.error('Lỗi nạp map:', err);
         mapError = err.message;

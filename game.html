@@ -3,123 +3,94 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="icon" type="image/png" href="assets/icon.png" />
-    <title>Chuck King - AI Rage Game</title>
-    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="icon" type="image/svg+xml" href="/assets/icon.svg" />
+    <title>Chuck King</title>
+    <link rel="stylesheet" href="/styles/main.css" />
   </head>
 
   <body class="game-page">
-    <!-- Auto-start game when page loads, show API modal only when requested -->
-    <div id="api-key-modal" class="modal hidden">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h2>⚙️ Cấu Hình AI API</h2>
-                <p style="font-size: 0.85em; margin-top: 5px; color: #666;">Tùy chọn - Để trống để chơi với hardcoded messages</p>
-            </div>
-            <div class="modal-body">
-                <p class="modal-description">
-                    🤖 <strong>AI API</strong> sẽ sinh ra những lời trêu chọc AI ngẫu nhiên khi bạn chơi.
-                    <br><br>
-                    <strong>Chưa có API Key?</strong> 
-                    <a href="docs/GET_API_KEY.md" target="_blank" style="color: #0066cc; text-decoration: underline;">📖 Xem hướng dẫn lấy API Key</a>
-                </p>
-                
-                <!-- Endpoint Info -->
-                <div class="form-group">
-                    <label for="api-endpoint">
-                        🔗 AI API Endpoint:
-                        <span title="Bạn có thể dùng OpenAI hoặc OpenAI-compatible endpoint" style="cursor: help; color: #0066cc;">ⓘ</span>
-                    </label>
-                    <input 
-                        type="text" 
-                        id="api-endpoint" 
-                        class="form-input" 
-                        placeholder="OpenAI: https://api.openai.com/v1/chat/completions | Gemini: https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent"
-                        value="https://api.openai.com/v1/chat/completions"
-                        title="Endpoint để gọi Chat Completions API">
-                    <small style="color: #666; margin-top: 3px; display: block;">
-                        💡 Gemini: dùng endpoint dạng ...:generateContent và nhập API key (key sẽ gửi qua header x-goog-api-key)
-                    </small>
-                </div>
-                
-                <!-- API Key Info -->
-                <div class="form-group">
-                    <label for="api-key">
-                        🔑 API Key:
-                        <span title="OpenAI/OpenAI-compatible thường dùng Bearer token; Gemini dùng key query param" style="cursor: help; color: #0066cc;">ⓘ</span>
-                    </label>
-                    <input 
-                        type="password" 
-                        id="api-key" 
-                        class="form-input" 
-                        placeholder="OpenAI key hoặc Gemini key"
-                        autocomplete="off">
-                    <small style="color: #666; margin-top: 3px; display: block;">
-                        ⚠️ Giữ bí mật - Không share với ai
-                    </small>
-                </div>
-                
-                <!-- Status Message -->
-                <div id="api-status" class="api-status hidden"></div>
-                
-                <!-- Test Button -->
-                <button id="test-api-btn" class="btn btn-secondary">🔍 Kiểm Tra API</button>
-            </div>
-            
-            <!-- Help Section -->
-            <div class="modal-help">
-                <strong>💡 Mẹo:</strong>
-                <ul style="margin: 8px 0 0 20px; padding: 0;">
-                    <li>Để trống (bỏ qua) → chơi với hardcoded messages</li>
-                    <li>OpenAI cấp <strong>$5 free credit</strong> cho người dùng mới</li>
-                    <li>Để lấy API key: <a href="https://platform.openai.com/api-keys" target="_blank" style="color: #0066cc;">Truy cập OpenAI Dashboard</a></li>
-                </ul>
-            </div>
-            
-            <div class="modal-footer">
-                <div class="modal-footer-start" id="modal-footer-start">
-                    <button id="skip-api-btn" class="btn btn-outline">📭 Bỏ Qua (Chơi không API)</button>
-                    <button id="start-game-btn" class="btn btn-primary">▶️ Bắt Đầu Game</button>
-                </div>
-                <div class="modal-footer-settings hidden" id="modal-footer-settings">
-                    <button id="close-api-btn" class="btn btn-outline">Đóng</button>
-                    <button id="save-api-btn" class="btn btn-primary">Lưu và áp dụng</button>
-                </div>
-            </div>
+    <!-- Modal cấu hình AI API (tùy chọn). Key chỉ nằm trong bộ nhớ, không được lưu. -->
+    <div id="api-key-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="api-modal-title">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="api-modal-title">AI API</h2>
+          <p>Tùy chọn. Để trống thì AI trêu bằng câu có sẵn.</p>
         </div>
+
+        <div class="modal-body">
+          <p class="modal-description">
+            AI sẽ nghĩ ra những lời trêu chọc riêng cho bạn khi bạn rơi, đứng yên hoặc kẹt một chỗ.
+            Chưa có key? <a href="docs/GET_API_KEY.md" target="_blank" rel="noopener">Xem hướng dẫn lấy API key</a>.
+          </p>
+
+          <form id="api-form" autocomplete="off" onsubmit="return false">
+            <div class="form-group">
+              <label for="api-endpoint">Endpoint</label>
+              <input
+                type="text"
+                id="api-endpoint"
+                class="form-input"
+                value="https://api.openai.com/v1/chat/completions"
+                placeholder="https://api.openai.com/v1/chat/completions"
+              />
+              <small>OpenAI hoặc endpoint tương thích. Gemini: dùng địa chỉ dạng ...:generateContent.</small>
+            </div>
+
+            <div class="form-group">
+              <label for="api-key">API key</label>
+              <input type="password" id="api-key" class="form-input" placeholder="sk-... hoặc key Gemini" autocomplete="off" />
+              <small>Giữ bí mật, đừng chia sẻ cho ai.</small>
+            </div>
+          </form>
+
+          <div id="api-status" class="api-status hidden" role="status" aria-live="polite"></div>
+
+          <button id="test-api-btn" type="button" class="btn">Kiểm tra API</button>
+        </div>
+
+        <div class="modal-help">
+          Mẹo: để trống rồi bấm "Chơi luôn" cũng được. Key được gửi trực tiếp từ trình duyệt của bạn tới nhà cung cấp.
+        </div>
+
+        <div class="modal-footer">
+          <div id="modal-footer-start">
+            <button id="skip-api-btn" type="button" class="btn">Chơi luôn</button>
+            <button id="start-game-btn" type="button" class="btn btn-primary">Bắt đầu</button>
+          </div>
+          <div id="modal-footer-settings" class="hidden">
+            <button id="close-api-btn" type="button" class="btn">Đóng</button>
+            <button id="save-api-btn" type="button" class="btn btn-primary">Lưu</button>
+          </div>
+        </div>
+      </div>
     </div>
 
     <div id="game-container" class="hidden">
-        <div id="game-background"></div>
-        <canvas id="game-canvas"></canvas>
-        <div id="ui-overlay">
-            <!-- NPC Dialog Box (dialog + trêu chọc AI dùng chung) -->
-            <div id="npc-dialog-box" class="npc-dialog-box hidden">
-                <div class="npc-dialog-header">
-                    <span id="npc-name" class="npc-name">NPC</span>
-                    <button id="npc-dialog-close-btn" class="npc-dialog-close-btn" title="Đóng">×</button>
-                </div>
-                <div class="npc-dialog-body">
-                    <div id="npc-dialog-text" class="npc-dialog-text">
-                        Xin chào!
-                    </div>
-                </div>
-                <div class="npc-dialog-footer">
-                    <!-- Next button ẩn - chỉ auto-close theo timer -->
-                </div>
-            </div>
-            
-            <div id="controls">
-                <button id="toggle-api-btn" class="control-btn" title="Bật/tắt cửa sổ cấu hình API">⚙️ API</button>
-                <button id="mute-ai-btn" class="control-btn">🔇 Mute AI</button>
-            </div>
-            <div id="stats">
-                <div>Idle: <span id="idle-time">0.0s</span></div>
-                <div>Falls: <span id="fall-count">0</span></div>
-            </div>
+      <canvas id="game-canvas"></canvas>
+      <div id="ui-overlay">
+        <div id="npc-dialog-box" class="npc-dialog-box hidden">
+          <div class="npc-dialog-header">
+            <span id="npc-name" class="npc-name">NPC</span>
+            <button id="npc-dialog-close-btn" class="npc-dialog-close-btn" title="Đóng" aria-label="Đóng hội thoại">X</button>
+          </div>
+          <div class="npc-dialog-body">
+            <div id="npc-dialog-text" class="npc-dialog-text" aria-live="polite"></div>
+          </div>
+          <div class="npc-dialog-footer"></div>
         </div>
+
+        <div id="controls">
+          <button id="toggle-api-btn" class="control-btn" title="Mở cấu hình API">API</button>
+          <button id="mute-ai-btn" class="control-btn" aria-pressed="false">Tắt AI</button>
+        </div>
+
+        <div id="stats">
+          <div>Idle <span id="idle-time">0.0s</span></div>
+          <div>Rơi <span id="fall-count">0</span></div>
+        </div>
+      </div>
     </div>
 
-    <script type="module" src="./js/main.js"></script>
+    <script type="module" src="/js/main.js"></script>
   </body>
 </html>
